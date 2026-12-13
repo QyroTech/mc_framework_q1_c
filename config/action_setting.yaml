@@ -1,0 +1,142 @@
+# ── Global gravity guard settings ──
+# Tilt detection fallback (absolute angle, not per-action reference)
+gravity_guard:
+  enabled: true
+  tilt_deg: 75.0
+  grace_ms: 4000
+  max_triggers: 3
+  skip_actions:
+    - LIE_FACE_UP
+    - LYING_FACE_UP
+    - ZERO_TORQUE
+
+# ── Action → Runner mapping ──
+# Each action maps to one or more runners, assigned to task slots.
+# task_index: which TransitionTask thread runs this runner (0-based)
+# Multiple runners in the same task_index share the thread (e.g. make_heart)
+
+actions:
+  DAMPING_DEFAULT:
+    runners:
+      - type: DampingRunner
+        period_ms: 2
+        task_index: 0
+
+  ZERO_TORQUE:
+    runners:
+      - type: ZeroTorqueRunner
+        period_ms: 2
+        task_index: 0
+
+  HOMING_DEFAULT:
+    runners:
+      - type: HomingRunner
+        config: mimic_opensource_v2_config.yaml
+        period_ms: 2
+        task_index: 0
+
+  STAND_UP:
+    runners:
+      - type: MimicOpensourceV2RLController
+        config: mimic_opensource_v2_config.yaml
+        motion_name: LYING_FACE_UP_GET_UP_OS
+        model_path: ../assets/rl_models/q1_getUp_v4.0_20260708.onnx
+        trajectory_path: ../assets/npz/q1_getUp_v4.0_20260708.npz
+        period_ms: 2
+        task_index: 0
+
+  MC_CORE_WALK_RUN:
+    runners:
+      - type: McCoreBridgeRunner
+        config: mc_core_walk_run.yaml
+        period_ms: 10
+        task_index: 0
+
+  MC_CORE_BLIND_TERRAIN:
+    runners:
+      - type: McCoreBridgeRunner
+        config: mc_core_bl_terrain.yaml
+        period_ms: 10
+        task_index: 0
+
+  MC_CORE_WBC:
+    runners:
+      - type: McCoreBridgeRunner
+        config: mc_core_wbc.yaml
+        period_ms: 10
+        task_index: 0
+
+  LIE_FACE_UP:
+    runners:
+      - type: MimicOpensourceV2RLController
+        config: mimic_opensource_v2_config.yaml
+        motion_name: STANDING_TO_LYING_FACE_UP
+        model_path: ../assets/rl_models/q1_lie_v1.1_20260709.onnx
+        trajectory_path: ../assets/npz/q1_lie_v1.1_20260709.npz
+        period_ms: 2
+        task_index: 0
+
+  BIPED_STAND_DEFAULT:
+    runners:
+      - type: HomingRunner
+        config: biped_stand_default.yaml
+        period_ms: 10
+        task_index: 0
+
+common_rules:
+  allow_all_switch_to:
+    - DAMPING_DEFAULT
+    - LIE_FACE_UP
+    - ZERO_TORQUE
+  allow_switch_to_all: []
+  skip_actions:
+    - DAMPING_DEFAULT
+    - BIPED_STAND_DEFAULT
+
+action_rules:
+  DAMPING_DEFAULT:
+    next_actions:
+      - HOMING_DEFAULT
+
+  HOMING_DEFAULT:
+    next_actions:
+      - STAND_UP
+
+  STAND_UP:
+    next_actions:
+       - MC_CORE_WALK_RUN
+       - MC_CORE_BLIND_TERRAIN
+       - MC_CORE_WBC
+       - BIPED_STAND_DEFAULT
+
+  MC_CORE_WALK_RUN:
+    next_actions:
+      - STAND_UP
+      - MC_CORE_BLIND_TERRAIN
+      - MC_CORE_WBC
+      - BIPED_STAND_DEFAULT
+      - LIE_FACE_UP
+
+  MC_CORE_BLIND_TERRAIN:
+    next_actions:
+      - STAND_UP
+      - MC_CORE_WALK_RUN
+      - MC_CORE_WBC
+      - BIPED_STAND_DEFAULT
+
+  MC_CORE_WBC:
+    next_actions:
+      - STAND_UP
+      - MC_CORE_WALK_RUN
+      - MC_CORE_BLIND_TERRAIN
+      - BIPED_STAND_DEFAULT
+
+  BIPED_STAND_DEFAULT:
+    next_actions:
+      - STAND_UP
+      - LIE_FACE_UP
+
+  LIE_FACE_UP:
+    next_actions:
+      - STAND_UP
+      - ZERO_TORQUE

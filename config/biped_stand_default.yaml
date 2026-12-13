@@ -1,0 +1,116 @@
+BaseConfig:
+  dt: 0.01
+  seq: &q1_joints
+    - 'left_hip_pitch_joint'
+    - 'left_hip_roll_joint'
+    - 'left_hip_yaw_joint'
+    - 'left_knee_joint'
+    - 'left_ankle_pitch_joint'
+    - 'left_ankle_roll_joint'
+    - 'right_hip_pitch_joint'
+    - 'right_hip_roll_joint'
+    - 'right_hip_yaw_joint'
+    - 'right_knee_joint'
+    - 'right_ankle_pitch_joint'
+    - 'right_ankle_roll_joint'
+    - 'waist_roll_joint'
+    - 'waist_yaw_joint'
+    - 'left_shoulder_pitch_joint'
+    - 'left_shoulder_roll_joint'
+    - 'left_shoulder_yaw_joint'
+    - 'left_elbow_joint'
+    - 'right_shoulder_pitch_joint'
+    - 'right_shoulder_roll_joint'
+    - 'right_shoulder_yaw_joint'
+    - 'right_elbow_joint'
+  action_seq: *q1_joints
+
+# ── 站立维持配置 ──
+# HomingRunner 会将关节从当前位置插值到 default_pos, 然后保持
+# phase_joint_pos 用于微调肩膀姿态 (可选)
+phase_duration_time: 2.0
+duration_time: 3.0
+step_time: 0.01
+
+phase_joint_pos:
+  - name: left_shoulder_roll_joint
+    position: 0.8
+  - name: right_shoulder_roll_joint
+    position: -0.8
+
+# ── 目标姿态与增益 (22 个关节) ──
+StandUpConfig:
+  first_phase_duration: 2.0
+  duration_to_default_pos: 3.0
+
+  default_pos:
+    - -0.09
+    - -0.02
+    - -0.02
+    - 0.22
+    - -0.13
+    - 0.0
+    - -0.09
+    - 0.02
+    - 0.02
+    - 0.22
+    - -0.13
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.0
+    - 0.18
+    - 0.0
+    - 1.4
+    - 0.0
+    - -0.18
+    - 0.0
+    - 1.4
+
+  kps:
+    - 80.0
+    - 80.0
+    - 80.0
+    - 80.0
+    - 90.0
+    - 80.0
+    - 80.0
+    - 80.0
+    - 80.0
+    - 80.0
+    - 90.0
+    - 80.0
+    - 100.0
+    - 50.0
+    - 20.0
+    - 20.0
+    - 20.0
+    - 20.0
+    - 20.0
+    - 20.0
+    - 20.0
+    - 20.0
+
+  kds:
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
+    - 3.0
