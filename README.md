@@ -105,7 +105,7 @@
 
 机器人默认工作在"标准生产模式"，该模式下外部设备无法直接发现机器人节点。在进行二次开发前，您必须先手动切换至"开发者模式"：
 
-1. **确保手机 APP 已连接机器人**：打开手机上的 Qyro 控制 APP，确认已成功连接到目标机器人。
+1. **确保手机 APP 已连接机器人**：打开手机上的 qyro 控制 APP，确认已成功连接到目标机器人。
 2. **进入开发者功能设置**：在手机 APP 中进入「设置」页面，找到「开发者功能」按钮并点击进入。
 3. **阅读启用须知**：首次进入会弹出「二次开发功能启用须知」，须知中说明开启开发者功能后将**不再享受维保服务**，请仔细阅读后确认开启。
 4. **选择开发者模式**：在运行模式选项中选择「开发者模式」（默认为「标准模式」）。
@@ -324,6 +324,6 @@ python3 tools/preconnect_velocity.py
 |------|------|
 | [mc_framework_q1](https://dev.qyro.com/download) | Python 版运控框架，适合快速原型开发 |
 | [sim_mujoco](https://dev.qyro.com/download) | MuJoCo 仿真环境，用于动作策略的离线调试与验证 |
-| [qyro_rl_mjlab](https://github.com/QyroTech/qyro_rl_mjlab) | 适配本框架的开源训练框架，支持 MuJoCo 仿真环境和 ONNX 模型导出 |
+| [qyro_rl_mjlab](https://github.com/qyroTech/qyro_rl_mjlab) | 适配本框架的开源训练框架，支持 MuJoCo 仿真环境和 ONNX 模型导出 |
 
 ---

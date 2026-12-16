@@ -51,13 +51,21 @@ except ImportError:
     sys.exit(1)
 
 try:
-    from aimdk_msgs.msg import HandCommandArray, HandCommand, HandType, HandStateArray
+    from aimdk_msgs.msg import HandCommandArray, HandCommand, HandStateArray
+    from aimdk_msgs.srv import SetRobotRuntimeModel
 except ImportError:
     print("错误: aimdk_msgs 不可用。请先编译并加载：")
     print("  cd <mc_framework_q1_c 根目录>")
     print("  ./build.sh")
     print("  source ./msgs/install/share/aimdk_msgs/local_setup.bash ")
     sys.exit(1)
+
+SERVICE_NAME = "/aimdk_5Fmsgs/srv/SetRobotRuntimeModel"
+SERVICE_TIMEOUT_SEC = 5.0
+
+# 手指关节：按实机标定（与 SDK 一致）
+POS_OPEN = 1.53
+POS_CLOSE = 0.0
 
 
 def _make_wrist_cmd(side, position=0.0):
@@ -73,21 +81,12 @@ def _make_wrist_cmd(side, position=0.0):
 
 
 def _make_finger_cmd(side, position):
-    """创建手指关节指令
-
-    注意: 左右手指节 joint range 是镜像的:
-      - left_finger_joint:  range [-1, 0]  → 张开=-1.0, 闭合=0.0
-      - right_finger_joint: range [0, 1]   → 张开=1.0,  闭合=0.0
-    """
+    """创建手指关节指令"""
     hc = HandCommand()
     hc.name = f'{side}_finger_joint'
-    # 左手需要取反: 传入的 position 1.0(张开) 映射为 -1.0
-    if side == 'left':
-        hc.position = -position
-    else:
-        hc.position = position
+    hc.position = position
     hc.velocity = 500.0
-    hc.effort = 1000.0
+    hc.effort = 500.0
     hc.stiffness = 0.0
     hc.damping = 0.0
     return hc
@@ -117,17 +116,15 @@ class HandControlNode(Node):
 
         # ── 当前指令缓存 ──
         self.cmd = HandCommandArray()
-        self.cmd.left_hand_type = HandType()
-        self.cmd.left_hand_type.value = HandType.Q_CLAW
-        self.cmd.right_hand_type = HandType()
-        self.cmd.right_hand_type.value = HandType.Q_CLAW
+        self.cmd.left_hand_type.value = 1
+        self.cmd.right_hand_type.value = 1
 
-        # 手腕偏航位置状态
-        self.left_wrist_pos = 0.0
-        self.right_wrist_pos = 0.0
+        # 手腕偏航位置状态（从 state 初始化）
+        self.left_wrist_pos = None
+        self.right_wrist_pos = None
 
         # 初始状态: 双手闭合
-        self._rebuild_cmd(left_pos=0.0, right_pos=0.0)
+        self._rebuild_cmd(left_pos=POS_CLOSE, right_pos=POS_CLOSE)
 
         self.rate_hz = rate_hz
         self.period_sec = 1.0 / rate_hz
@@ -136,6 +133,36 @@ class HandControlNode(Node):
 
         self.get_logger().info(
             f'夹爪控制节点已启动: cmd={cmd_topic}, state={state_topic}, rate={rate_hz}Hz')
+
+        # 调用 SetRobotRuntimeModel 服务释放夹爪控制权
+        self._release_hand_control()
+
+    def _release_hand_control(self):
+        """调用服务设置 enable_hand_ctrl: false，释放夹爪控制权"""
+        client = self.create_client(SetRobotRuntimeModel, SERVICE_NAME)
+        if not client.wait_for_service(timeout_sec=SERVICE_TIMEOUT_SEC):
+            self.get_logger().error(f'服务 {SERVICE_NAME} 不可用，跳过夹爪控制权释放')
+            return
+
+        request = SetRobotRuntimeModel.Request()
+        request.runtime_model.waist_status = True
+        request.runtime_model.enable_hand_ctrl = False
+        request.runtime_model.left_hand_status.value = 0
+        request.runtime_model.right_hand_status.value = 0
+
+        self.get_logger().info('调用 SetRobotRuntimeModel 释放夹爪控制权...')
+        future = client.call_async(request)
+        future.add_done_callback(self._release_hand_control_callback)
+
+    def _release_hand_control_callback(self, future):
+        try:
+            response = future.result()
+            if response.response.state.value == 1:  # SUCCESS
+                self.get_logger().info('夹爪控制权释放成功')
+            else:
+                self.get_logger().error(f'释放夹爪控制权失败: {response}')
+        except Exception as e:
+            self.get_logger().error(f'服务调用失败: {e}')
 
     def _rebuild_cmd(self, left_pos, right_pos):
         """重建左右手指令列表"""

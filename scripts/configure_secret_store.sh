@@ -258,19 +258,13 @@ deploy_mc_core_q1() {
         return 0
     fi
 
-    # 目标已存在同名可执行文件 → 跳过（幂等）
-    if [[ -f "${dest_dir}/build-aarch64/mc_core_q1" ]]; then
-        echo "   ✓ mc_core_q1 已存在于 ${dest_dir}，跳过复制"
-        return 0
-    fi
-
-    echo "   复制 ${source_dir} → ${dest_dir} ..."
+    echo "   强制复制 ${source_dir} → ${dest_dir} ..."
     mkdir -p "${dest_dir}"
-    cp -r "${source_dir}/build-aarch64" "${dest_dir}/"
-    [[ -f "${source_dir}/run.sh" ]] && cp "${source_dir}/run.sh" "${dest_dir}/"
+    cp -rf "${source_dir}/build-aarch64" "${dest_dir}/"
+    [[ -f "${source_dir}/run.sh" ]] && cp -f "${source_dir}/run.sh" "${dest_dir}/"
     if [[ -d "${source_dir}/scripts" ]]; then
         mkdir -p "${dest_dir}/scripts"
-        cp "${source_dir}/scripts/configure_secret_store.sh" "${dest_dir}/scripts/" 2>/dev/null || true
+        cp -f "${source_dir}/scripts/configure_secret_store.sh" "${dest_dir}/scripts/" 2>/dev/null || true
     fi
     echo "   ✓ mc_core_q1 已复制到 ${dest_dir}"
     return 0
@@ -349,7 +343,7 @@ patch_secret_store() {
 
     # ── 1. 添加 registered_module_names ──
     echo "   [1/3] 注册模块名 (registered_module_names)"
-    yaml_list_append "$yaml_file" "registered_module_names" "$MC_CORE_Q1_MODULE" "mc_core_q1 高级运控"
+    yaml_list_append "$yaml_file" "registered_module_names" "$MC_CORE_Q1_MODULE" "mc_core_q1 底层运控"
 
     echo ""
 
@@ -501,7 +495,9 @@ main() {
     echo "  部署完成"
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
     echo ""
-    echo "1. 新开终端（确保 EM_APP_NAME 环境变量生效），然后启动 mc_core_q1:"
+    echo "1. 给设备断电，再重新上电启动（使配置完全生效）"
+    echo ""
+    echo "2. 启动 mc_core_q1:"
     echo "   cd /robot/software/mc_core_q1"
     echo "   ./run.sh --config build-aarch64/configs_encrypted/robot.yaml --action wait"
     echo ""

@@ -4,7 +4,7 @@
 
 ## 前置条件
 
-- **配套训练框架**: 如需自行训练 RL 策略模型，请参考 [qyro_rl_mjlab](https://github.com/QyroTech/qyro_rl_mjlab) — 适配本框架的开源训练框架，支持 MuJoCo 仿真环境，可直接导出 ONNX 模型 + NPZ 轨迹。
+- **配套训练框架**: 如需自行训练 RL 策略模型，请参考 [qyro_rl_mjlab](https://github.com/qyroTech/qyro_rl_mjlab) — 适配本框架的开源训练框架，支持 MuJoCo 仿真环境，可直接导出 ONNX 模型 + NPZ 轨迹。
 - 已训练好的 ONNX 模型文件（119 维观测输入，22 维动作输出）
 - 已生成的 NPZ 轨迹文件，包含以下数组：
   - `joint_pos`: shape `(N, 22)` — 每帧关节目标位置

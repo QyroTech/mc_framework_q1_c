@@ -145,9 +145,6 @@ case "$SEQUENCE" in
     ;;
 esac
 
-# ── 先关闭已有的 mc 进程 ──
-yamo em stop-app mc 2>/dev/null || true
-
 # 追加 --configs 和 --sequence 到参数
 ARGS+=("--configs" "$CONFIG_DIR" "--sequence" "$SEQUENCE")
 
